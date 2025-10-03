@@ -1,0 +1,160 @@
+"use client";
+
+import React, { ReactNode, useEffect, useState } from "react";
+import {
+  CssBaseline,
+  ThemeProvider,
+  IconButton,
+  Drawer,
+  Box,
+  Typography,
+  Button,
+  Grid,
+} from "@mui/material";
+import { createTheme } from "../theme";
+import "../globals.css";
+import Settings from "../icons/untitled-ui/duocolor/settings";
+import { useRouter } from "nextjs-toploader/app";
+import { ToastContainer, Zoom } from "react-toastify";
+import { PrimaryPreset } from "../theme/utils";
+
+type Config = {
+  direction: "ltr" | "rtl";
+  colorPreset: PrimaryPreset;
+  contrast: string;
+  responsiveFontSizes: boolean;
+  paletteMode?: "dark" | "light";
+};
+
+const availableColors = [
+  { name: "Blue", value: "blue" },
+  { name: "Green", value: "green" },
+  { name: "Purple", value: "purple" },
+  { name: "Teal", value: "teal" },
+];
+
+function CustomThemeProvider({ children }: { children: ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+  const [paletteMode, setPaletteMode] = useState<"light" | "dark">("light");
+  const [primaryColor, setPrimaryColor] = useState<PrimaryPreset>("blue");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const router = useRouter();
+
+  useEffect(() => {
+    setMounted(true);
+
+    // Detect system theme
+    const prefersDarkMode = window.matchMedia(
+      "(prefers-color-scheme: dark)"
+    ).matches;
+    setPaletteMode(prefersDarkMode ? "dark" : "light");
+
+    // Load saved theme from localStorage
+    const savedColor = localStorage.getItem("themeColorPreset") || "blue"; // Default Blue
+    setPrimaryColor(savedColor as PrimaryPreset);
+  }, []);
+
+  if (!mounted) return null; // Prevent hydration mismatch
+
+  const handleColorChange = (newColor: PrimaryPreset) => {
+    setPrimaryColor(newColor);
+    localStorage.setItem("themeColorPreset", newColor);
+    setSettingsOpen(false); // Close drawer after selection
+  };
+
+  const config: Config = {
+    direction: "ltr",
+    colorPreset: primaryColor,
+    contrast: "normal",
+    responsiveFontSizes: true,
+    paletteMode,
+  };
+
+  const theme = createTheme(config);
+
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme={theme.palette.mode}
+        transition={Zoom}
+      />
+      {children}
+
+      {/* Floating Settings Button */}
+      <IconButton
+        onClick={() => setSettingsOpen(true)}
+        sx={{
+          position: "fixed",
+          right: 16,
+          bottom: 80,
+          backgroundColor: "grey",
+          color: "#fff",
+          boxShadow: 4,
+        }}
+      >
+        <Settings />
+      </IconButton>
+
+      {/* Settings Drawer */}
+      <Drawer
+        anchor="right"
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+      >
+        <Box sx={{ width: 280, p: 3 }}>
+          <Typography variant="h6" fontWeight="bold" gutterBottom>
+            Theme Settings
+          </Typography>
+
+          {/* Color Selection Grid */}
+          <Grid container spacing={2} sx={{ mt: 2 }}>
+            {availableColors.map((color) => (
+              <Grid size={{ xs: 3 }} key={color.name}>
+                <Box
+                  sx={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: "50%",
+                    backgroundColor: color.value,
+                    cursor: "pointer",
+                    border:
+                      primaryColor === color.value
+                        ? "3px solid #000"
+                        : "2px solid transparent",
+                    transition: "border 0.2s ease-in-out",
+                  }}
+                  onClick={() =>
+                    handleColorChange(color.value as PrimaryPreset)
+                  }
+                />
+              </Grid>
+            ))}
+          </Grid>
+
+          {/* Try Admin Dashboard Button */}
+          <Button
+            variant="contained"
+            color="primary"
+            fullWidth
+            sx={{ mt: 4 }}
+            onClick={() => router.push("/admin/appointments")}
+          >
+            Try Admin Dashboard
+          </Button>
+        </Box>
+      </Drawer>
+    </ThemeProvider>
+  );
+}
+
+export default CustomThemeProvider;

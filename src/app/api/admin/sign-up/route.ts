@@ -1,0 +1,27 @@
+import apiResponse from "@/app/lib/api-response";
+import { connectToDB } from "@/app/lib/mongoosejs";
+import Admin from "@/app/models/admin";
+
+export async function POST(request: Request) {
+  try {
+    await connectToDB();
+    const body = await request.json();
+
+    const admin = new Admin({
+      email: body.email,
+      password: "sparkleByImpact",
+      isBroker: body.type === "broker",
+    });
+
+    await admin.save();
+    const token = await admin.generateAuthToken();
+
+    return apiResponse("success", { token });
+  } catch (e) {
+    return apiResponse(
+      e instanceof Error ? e.message : "An unknown error occurred",
+      null,
+      500
+    );
+  }
+}
