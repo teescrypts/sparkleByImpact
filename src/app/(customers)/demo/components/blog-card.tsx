@@ -37,8 +37,8 @@ function BlogCard({
               <CardActionArea
                 href={
                   adminId
-                    ? `/demo/broker/blog/${blog._id}?admin=${adminId}`
-                    : `/demo/broker/blog/${blog._id}`
+                    ? `/demo/blog/${blog._id}?admin=${adminId}`
+                    : `/demo/blog/${blog._id}`
                 }
               >
                 <CardMedia
